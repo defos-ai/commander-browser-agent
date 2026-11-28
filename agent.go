@@ -11,12 +11,18 @@ import (
 
 const AgentType agents.AgentType = "browser-agent"
 
+// Version is the agent's release tag. Unstamped development builds leave it empty.
+var Version string
+
 var _ agentactions.BrowserRunner = (*commander.SessionManager)(nil)
 
 // NewAgent supplies a process-local session provider and uses the injected
 // capabilities for an omitted action catalog. An explicitly empty catalog stays empty.
 func NewAgent(config agents.AgentConfig, dependencies agentactions.Dependencies) (*agents.Agent, error) {
 	config.Type = AgentType
+	if config.Version == "" {
+		config.Version = Version
+	}
 	if config.Sessions == nil {
 		if config.ID == "" {
 			var err error

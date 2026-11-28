@@ -6,6 +6,9 @@ on:
       binary:
         type: string
         required: true
+      version:
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -28,6 +31,7 @@ jobs:
         shell: bash
     env:
       BINARY: ${{ inputs.binary }}
+      VERSION: ${{ inputs.version }}
       GOOS: ${{ matrix.goos }}
       GOARCH: ${{ matrix.goarch }}
       CGO_ENABLED: '0'
@@ -48,7 +52,7 @@ jobs:
           [[ "$BINARY" =~ ^commander-[a-z0-9]+([._-][a-z0-9]+)*$ ]]
           asset="${BINARY}_${GOOS}_${GOARCH}"
           mkdir -p dist
-          go build -trimpath -buildvcs=false -o "dist/$asset" ./cmd
+          sh docker/scripts/build-agent.sh "dist/$asset"
           "./dist/$asset" --help
       - uses: actions/upload-artifact@v4
         with:

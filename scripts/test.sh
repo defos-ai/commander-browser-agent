@@ -44,10 +44,12 @@ platform=linux/$(docker version --format '{{.Server.Arch}}')
 # CI supplies the production image it has just built and checked.
 if [[ -z ${BROWSER_TEST_AGENT_IMAGE:-} ]]; then
     export BROWSER_TEST_AGENT_IMAGE="$project:test"
+    export BROWSER_TEST_AGENT_VERSION=${BROWSER_TEST_AGENT_VERSION:-test-build}
     docker buildx create --name "$project" --driver docker-container \
         --driver-opt cpu-period=100000,cpu-quota=400000,memory=3500m,memory-swap=3500m
     builder=$project
     docker buildx build --builder "$builder" --platform "$platform" \
+        --build-arg "VERSION=$BROWSER_TEST_AGENT_VERSION" \
         -f docker/Dockerfile -t "$BROWSER_TEST_AGENT_IMAGE" --load .
     built_image=$BROWSER_TEST_AGENT_IMAGE
     docker buildx rm "$builder"

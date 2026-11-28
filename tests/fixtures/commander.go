@@ -38,6 +38,15 @@ func (c *Commander) SetSecret(name, value string) {
 	c.request(c.t.Context(), http.MethodPost, "/api/v1/secrets", map[string]string{"name": name, "value": value}, http.StatusCreated, nil)
 }
 
+func (c *Commander) CheckAgentVersion(agentID, want string) {
+	c.t.Helper()
+	var snapshot struct{ ID, Version string }
+	c.request(c.t.Context(), http.MethodGet, "/api/v1/agents/"+url.PathEscape(agentID), nil, http.StatusOK, &snapshot)
+	if snapshot.ID != agentID || snapshot.Version != want {
+		c.t.Fatalf("expected agent %s at version %q, got %s at %q", agentID, want, snapshot.ID, snapshot.Version)
+	}
+}
+
 func (c *Commander) TaskLogs(task operations.Task) string {
 	c.t.Helper()
 	var page struct {

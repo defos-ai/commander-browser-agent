@@ -47,12 +47,15 @@ jobs:
   tests:
     needs: prepare
     uses: ./.github/workflows/test.yml
+    with:
+      version: ${{ inputs.version }}
 
   binaries:
     needs: [prepare, tests]
     uses: ./.github/workflows/build-binaries.yml
     with:
       binary: ${{ fromJSON(needs.prepare.outputs.metadata).binary }}
+      version: ${{ inputs.version }}
 
   image:
     needs: [tests, binaries]

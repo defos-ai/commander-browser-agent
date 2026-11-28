@@ -5,6 +5,9 @@ on:
   pull_request:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      version:
+        type: string
 
 permissions:
   contents: read
@@ -48,6 +51,7 @@ jobs:
       GOWORK: "off"
       PLATFORM: linux/${{ matrix.arch }}
       BROWSER_TEST_AGENT_IMAGE: commander-browser-agent:local
+      BROWSER_TEST_AGENT_VERSION: ${{ inputs.version || 'test-build' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -71,6 +75,7 @@ jobs:
         with:
           context: .
           file: docker/Dockerfile
+          build-args: VERSION=${{ env.BROWSER_TEST_AGENT_VERSION }}
           platforms: ${{ env.PLATFORM }}
           load: true
           tags: ${{ env.BROWSER_TEST_AGENT_IMAGE }}

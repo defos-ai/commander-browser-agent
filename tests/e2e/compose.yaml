@@ -101,6 +101,7 @@ services:
     environment:
       <<: *api-login
       COMMANDER_API_URL: http://api:4274
+      BROWSER_TEST_AGENT_VERSION: ${BROWSER_TEST_AGENT_VERSION:-}
     volumes:
       - type: bind
         source: ${BROWSER_TEST_BINARY:?run scripts/test.sh}

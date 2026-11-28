@@ -745,6 +745,11 @@
   monorepo workflow keep publishing the same version/stable tags.
 - Follow the [release guide](docs/releases/README.md) and
   [note format](docs/releases/AGENTS.md) when preparing a version.
+  The release workflow passes its agent tag as `VERSION` to the native and
+  Docker builds. Both use `docker/scripts/build-agent.sh` to stamp
+  `browser.Version` into the executable. `NewAgent` uses it as the default for
+  `AgentConfig.Version`, which Commander publishes in the agent snapshot.
+  Unstamped development builds leave the version empty.
   Published Commander framework/providers are pinned to `v0.9.0`, with no local
   `replace`. Agent release versions are independent of Commander versions. An
   ignored development workspace may map dependencies to local checkouts.
@@ -789,6 +794,8 @@ Compose project and its cleanup. Use the published Commander v0.9.0 API and
 controller, the production agent image, and the packaged Hermes and Lightpanda
 processes. Keep host credentials, Docker sockets and production state outside
 the stack. Local builds and runs share the resource limits under Browser runtime.
+When testing a prebuilt image, set `BROWSER_TEST_AGENT_VERSION` to check its
+reported version through the Commander API. Release CI uses the selected tag.
 
 [The mission test](tests/browser_mission_test.go) drives two independent
 operations with `framework/testing/missiontest`. The

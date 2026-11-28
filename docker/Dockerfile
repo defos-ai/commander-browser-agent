@@ -12,6 +12,7 @@ RUN sh /tmp/fetch-hermes.sh "$TARGETARCH" /out/hermes /out/uv
 
 # 2. Build the Go host.
 COPY . .
+ARG VERSION
 RUN --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=cache,target=/go/pkg/mod \
     sh docker/scripts/build-agent.sh

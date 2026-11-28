@@ -95,6 +95,9 @@ func testAuthenticatedReport(t *testing.T, config missiontest.Config, site *fixt
 	login = answerQuestion(t, driver, login, "browser_login_profile", profile)
 	control.DeliverOTP(login, credentialBase+"-otp", fixtures.OTP)
 	login = successfulTask(t, driver, login, sessions.Open)
+	if version := os.Getenv("BROWSER_TEST_AGENT_VERSION"); version != "" {
+		control.CheckAgentVersion(login.AgentID, version)
+	}
 	signedIn := decode[actions.LoginOutput](t, login.Result.Output)
 	if signedIn.Engine != "lightpanda" || signedIn.Status != "verified" || !signedIn.Submitted || signedIn.Reason != "verification_matched" {
 		t.Fatalf("login returned status %q and reason %q", signedIn.Status, signedIn.Reason)
