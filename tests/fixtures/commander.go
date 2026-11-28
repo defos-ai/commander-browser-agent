@@ -20,7 +20,7 @@ import (
 	"github.com/defos-ai/commander/framework/id"
 )
 
-// Commander covers the public secret and session operations outside missiontest.
+// Commander covers public API operations outside missiontest.
 type Commander struct {
 	t           *testing.T
 	baseURL     string
@@ -36,6 +36,19 @@ func NewCommander(t *testing.T, apiURL string, credentials host.BasicCredentials
 func (c *Commander) SetSecret(name, value string) {
 	c.t.Helper()
 	c.request(c.t.Context(), http.MethodPost, "/api/v1/secrets", map[string]string{"name": name, "value": value}, http.StatusCreated, nil)
+}
+
+func (c *Commander) TaskLogs(task operations.Task) string {
+	c.t.Helper()
+	var page struct {
+		Items []struct{ Message string }
+	}
+	c.request(c.t.Context(), http.MethodGet, "/api/v1/operations/"+task.OperationID+"/logs?task_id="+task.ID, nil, http.StatusOK, &page)
+	var messages []string
+	for _, entry := range page.Items {
+		messages = append(messages, entry.Message)
+	}
+	return strings.Join(messages, "\n")
 }
 
 func (c *Commander) DeliverOTP(task operations.Task, name, value string) {

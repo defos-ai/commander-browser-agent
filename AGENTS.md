@@ -384,9 +384,9 @@
   Chat Completions endpoint. OpenAI always uses its fixed endpoint. Read model
   variables only during execution, never discovery. Request API keys separately
   through their canonical managed names after validating the candidate syntax.
-  Retry invalid provider/model/endpoint answers or an explicit provider request
-  rejection with fresh question keys, up to three total attempts. Later attempts
-  ask again rather than repeating an invalid environment value. Question keys are
+  Allow up to three setup attempts in the same task. Reopen selection after an
+  invalid answer, a rejected tool check or a managed-setting mismatch. Record the
+  reason in the execution log before asking again. Question keys are
   `browser_model_provider_N`, `browser_model_N` and `browser_model_url_N`, N=1..3;
   never reuse a saved question key with changed text or embed provider errors.
   Do not restore the combined `BROWSER_MODEL_CONFIG` JSON setting.
@@ -398,8 +398,9 @@
   Use one fixed non-secret prompt, a twenty-second deadline and a 128-token
   response allowance. This is an additional model API request during the existing
   ten-minute setup budget, before the browser start fence and active browse budget.
-  A valid completion confirms connection/model access, not universal tool support
-  or browser quality. Discard all provider text. Authentication, rate limits,
+  Require one Chat Completions function call to `check_browser_connection` with
+  empty object arguments. Discard the call and provider text. A pass verifies
+  this one tool interaction. Hermes's full request can still fail. Authentication, rate limits,
   network, unsafe response, cancellation and cleanup errors stop setup instead of
   being treated as an incorrect provider/model answer. Never retry a browser
   workflow to validate setup.
@@ -446,6 +447,10 @@
   chose question-first validation followed by reusable default seeds. Defaults
   create missing settings and do not overwrite older values. Separate settings
   cannot be saved atomically; conflicting/partial saves require operator correction.
+  Identify the conflicting setting by name only. The operator can select the
+  saved configuration or replace the value in Admin → Secrets (in Playground,
+  `/admin secrets set BROWSER_MODEL_NAME` for the model). An agent may retain
+  the previous managed value until its delivery lease expires.
   Every fresh session lacking environment choices still asks those questions:
   silent read-before-question needs a missing-aware API. A timeout does not
   establish absence. An unsuccessful model call does not delete or overwrite
@@ -790,6 +795,7 @@ operations with `framework/testing/missiontest`. The
 [authenticated report](tests/fixtures/browser-mission.json) covers managed login
 and OTP, session reuse and a protected Lightpanda PNG. The
 [public report](tests/fixtures/fresh-browse-mission.json) starts with `browse`,
+corrects a text-only model and a saved-model conflict within that task,
 answers a native Hermes clarification through Commander and checks which page
 Lightpanda fetched. Both download the declared artifacts, confirm session close
 and verify the completed operation's saved report.
@@ -800,9 +806,10 @@ secrets and session control. Use `missiontest` for mission import, operations,
 readiness, decisions and verified artifact downloads. Add scenarios for observable
 agent behavior. The Go tests do not start or tear down Docker.
 
-The live GPT-4.1 DEFOS probe on 2026-11-26 passed model setup and lost its
-first native batch. Its cause remains unconfirmed. The local missions exercise
-the browser with a scripted provider.
+On 2026-11-28 an isolated live run against OpenAI rejected the tool check for
+`gpt-6-sol` with HTTP 400 on `reasoning_effort`. The same task selected
+`chat-latest`, browsed defos.ai, produced a 390×844 text-only PNG and closed
+its session. The regular test missions use the scripted provider.
 
 The release tooling has separate checks. To run them and vet the source locally:
 

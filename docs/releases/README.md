@@ -2,7 +2,8 @@
 
 | Version | Notes |
 | --- | --- |
-| [v0.6.0](note-v0.6.0.md) | Pending release. Changes since v0.5.1. |
+| [v0.6.1](note-v0.6.1.md) | Pending release. Tool-call validation and model setup retries. |
+| [v0.6.0](note-v0.6.0.md) | Published 2026-11-26. Changes since v0.5.1. |
 | [v0.5.1](note-v0.5.1.md) | Source baseline from the v0.5.1 tag. |
 
 [GitHub release history](https://github.com/defos-ai/commander-browser-agent/releases)
@@ -15,10 +16,10 @@ release description.
 
 Run **Make release** on the default branch and enter an unused agent version
 in `vMAJOR.MINOR.PATCH` form. Agent and Commander versions are independent.
-For example, to dispatch v0.6.0 from the CLI, run
+For example, to dispatch v0.6.1 from the CLI, run
 
 ```sh
-gh workflow run make-release.yml --ref main -f version=v0.6.0
+gh workflow run make-release.yml --ref main -f version=v0.6.1
 ```
 
 The workflow runs the tests and packages `agent.yaml`, `LICENSE`, and Linux

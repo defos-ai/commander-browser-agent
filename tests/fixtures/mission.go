@@ -15,12 +15,14 @@ import (
 )
 
 const (
-	Username    = "mission-reader@example.test"
-	Password    = "fixture-reader-password"
-	OTP         = "835274"
-	ModelKey    = "fixture-chat-api-key"
-	ModelName   = "gpt-4.1-mini"
-	AccountText = "Signed in to the report archive"
+	Username           = "mission-reader@example.test"
+	Password           = "fixture-reader-password"
+	OTP                = "835274"
+	ModelKey           = "fixture-chat-api-key"
+	ModelName          = "gpt-4.1-mini"
+	AlternateModelName = "fixture-alternate-model"
+	TextOnlyModelName  = "fixture-text-model"
+	AccountText        = "Signed in to the report archive"
 )
 
 // Mission serves a two-factor website and its scripted Chat Completions provider
@@ -102,9 +104,11 @@ func (site *Mission) complete(w http.ResponseWriter, r *http.Request) {
 			Content json.RawMessage
 			ToolID  string `json:"tool_call_id"`
 		}
-		Tools []json.RawMessage
+		Tools []struct {
+			Function struct{ Name string }
+		}
 	}
-	if err != nil || json.Unmarshal(body, &req) != nil || req.Model != ModelName || len(req.Messages) == 0 {
+	if err != nil || json.Unmarshal(body, &req) != nil || len(req.Messages) == 0 {
 		http.Error(w, "Invalid completion request", http.StatusBadRequest)
 		return
 	}
@@ -117,9 +121,20 @@ func (site *Mission) complete(w http.ResponseWriter, r *http.Request) {
 	last := req.Messages[len(req.Messages)-1]
 	message := map[string]any{"role": "assistant"}
 	switch {
-	case len(req.Tools) == 0 && len(req.Messages) == 1 && last.Role == "user":
+	case len(req.Tools) == 1 && req.Tools[0].Function.Name == "check_browser_connection" && len(req.Messages) == 1 && last.Role == "user":
 		site.validations.Add(1)
-		message["content"] = "OK"
+		switch req.Model {
+		case ModelName, AlternateModelName:
+			message = toolCall("check", "check_browser_connection", map[string]any{})
+		case TextOnlyModelName:
+			message["content"] = "OK"
+		default:
+			http.Error(w, "Unknown model", http.StatusBadRequest)
+			return
+		}
+	case req.Model != ModelName:
+		http.Error(w, "Unexpected browser model", http.StatusBadRequest)
+		return
 	case last.Role == "user" && bytes.Contains(last.Content, []byte(site.URL+"/reports")):
 		message = toolCall("choose_report", "clarify", map[string]any{
 			"questions": []any{map[string]any{"question": "Which report should I open?", "choices": []string{"North", "South"}}},
@@ -155,7 +170,7 @@ func (site *Mission) complete(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]any{
-		"id": "mission-completion", "object": "chat.completion", "created": 1, "model": ModelName,
+		"id": "mission-completion", "object": "chat.completion", "created": 1, "model": req.Model,
 		"choices": []any{map[string]any{"index": 0, "finish_reason": finish, "message": message}},
 		"usage":   map[string]int{"prompt_tokens": 10, "completion_tokens": 4, "total_tokens": 14},
 	})

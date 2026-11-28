@@ -1,6 +1,6 @@
 # Release v0.6.0
 
-Status: Pending release.
+Published: 2026-11-26.
 
 ## browser-agent v0.6.0
 

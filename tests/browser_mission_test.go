@@ -47,19 +47,21 @@ func TestBrowserMissionThroughAPI(t *testing.T) {
 	site := fixtures.NewMission(t)
 	control := fixtures.NewCommander(t, config.URL, config.Credentials)
 	control.SetSecret(fmt.Sprintf("browser-model-api-key-%x", sha256.Sum256([]byte(site.Endpoint))), fixtures.ModelKey)
+	control.SetSecret("BROWSER_MODEL_NAME", fixtures.ModelName)
 
 	for _, scenario := range []struct {
-		name string
-		run  func(*testing.T, missiontest.Config, *fixtures.Mission)
+		name        string
+		validations int32
+		run         func(*testing.T, missiontest.Config, *fixtures.Mission)
 	}{
-		{"authenticated_report", testAuthenticatedReport},
-		{"fresh_browse", testFreshBrowse},
+		{"authenticated_report", 1, testAuthenticatedReport},
+		{"fresh_browse", 3, testFreshBrowse},
 	} {
 		t.Run(scenario.name, func(t *testing.T) {
 			before := site.ModelValidations()
 			scenario.run(t, config, site)
-			if got := site.ModelValidations() - before; got != 1 {
-				t.Errorf("expected one model connection check, got %d", got)
+			if got := site.ModelValidations() - before; got != scenario.validations {
+				t.Errorf("expected %d model connection checks, got %d", scenario.validations, got)
 			}
 		})
 	}
@@ -102,7 +104,7 @@ func testAuthenticatedReport(t *testing.T, config missiontest.Config, site *fixt
 		Objective: "Read the report on the signed-in account page and return its report text.",
 		URL:       accountURL, MaxIterations: 5, MaxTokensPerResponse: 512,
 	})
-	answerModelSetup(t, driver, browse, site.Endpoint)
+	answerModelSetup(t, driver, browse, 1, fixtures.ModelName, site.Endpoint)
 	browse = successfulTask(t, driver, browse, sessions.Open)
 	if browse.Result.Session.Reference != login.Result.Session.Reference {
 		t.Fatal("browse did not inherit the login session")
@@ -147,7 +149,11 @@ func testFreshBrowse(t *testing.T, config missiontest.Config, site *fixtures.Mis
 		URL: reportsURL, Objective: "Ask which report to open, North or South, then open it and return its identifier.",
 		MaxIterations: 5, MaxTokensPerResponse: 512,
 	}})
-	answerModelSetup(t, driver, browse, site.Endpoint)
+	// The first candidate ignores tools. The next supports them but conflicts
+	// with the saved model. Correct the choice within the same browse task.
+	answerModelSetup(t, driver, browse, 1, fixtures.TextOnlyModelName, site.Endpoint)
+	answerModelSetup(t, driver, browse, 2, fixtures.AlternateModelName, site.Endpoint)
+	answerModelSetup(t, driver, browse, 3, fixtures.ModelName, site.Endpoint)
 	question, _ := waitForQuestion(t, driver, browse, "browser_clarification_1")
 	if !strings.HasSuffix(question.Text, "Which report should I open?") || !slices.Equal(question.Options, []string{"North", "South"}) {
 		t.Fatal("Commander did not present the native report question and its two choices")
@@ -161,7 +167,17 @@ func testFreshBrowse(t *testing.T, config missiontest.Config, site *fixtures.Mis
 	observation := verifyBrowseResult(t, driver, browse, site.PublicReportText(choice), 3)
 	site.AssertPublicVisits(t, choice)
 	driver.Resolve(op.ID, driver.WaitForContinuation(op.ID, browse.ID))
-	fixtures.NewCommander(t, config.URL, config.Credentials).CloseSession(browse)
+	control := fixtures.NewCommander(t, config.URL, config.Credentials)
+	logs := control.TaskLogs(browse)
+	if !strings.Contains(logs, "BROWSER_MODEL_NAME") {
+		t.Fatal("the browse log did not identify the conflicting managed setting")
+	}
+	for _, value := range []string{fixtures.ModelName, fixtures.AlternateModelName, fixtures.TextOnlyModelName, fixtures.ModelKey} {
+		if strings.Contains(logs, value) {
+			t.Fatal("the browse log included a model setting or credential value")
+		}
+	}
+	control.CloseSession(browse)
 
 	completed := driver.Complete(op.ID, observation.Text)
 	report := driver.Report(op.ID)
@@ -171,11 +187,11 @@ func testFreshBrowse(t *testing.T, config missiontest.Config, site *fixtures.Mis
 	}
 }
 
-func answerModelSetup(t *testing.T, driver *missiontest.Driver, browse operations.Task, endpoint string) {
+func answerModelSetup(t *testing.T, driver *missiontest.Driver, browse operations.Task, attempt int, model, endpoint string) {
 	t.Helper()
-	answerQuestion(t, driver, browse, "browser_model_provider_1", "Other (OpenAI-compatible)")
-	answerQuestion(t, driver, browse, "browser_model_1", fixtures.ModelName)
-	answerQuestion(t, driver, browse, "browser_model_url_1", endpoint)
+	answerQuestion(t, driver, browse, fmt.Sprintf("browser_model_provider_%d", attempt), "Other (OpenAI-compatible)")
+	answerQuestion(t, driver, browse, fmt.Sprintf("browser_model_%d", attempt), model)
+	answerQuestion(t, driver, browse, fmt.Sprintf("browser_model_url_%d", attempt), endpoint)
 }
 
 func verifyBrowseResult(t *testing.T, driver *missiontest.Driver, browse operations.Task, wantText string, minRequests int) actions.BrowseOutput {

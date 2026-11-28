@@ -27,11 +27,21 @@ func (s *Setup) PrepareModel(ctx context.Context) (contracts.ModelConfig, error)
 
 var errModelSelectionInvalid = errors.New("browser model selection is invalid")
 
+type modelSettingConflict string
+
+func (name modelSettingConflict) Error() string {
+	return fmt.Sprintf("the validated browser selection conflicts with %s. Choose the saved configuration or update %s in Commander Admin → Secrets", string(name), string(name))
+}
+
 func requestModelConfig(ctx context.Context, attempt int) (modelConfig, error) {
 	provider := initialModelSetting(ModelProviderSecretName, attempt)
 	if provider == "" {
+		prompt := "Which model provider should this browser session use? Select a provider, not an API key."
+		if attempt > 1 {
+			prompt = "Which provider should this browser session try now? See the setup reason in the task log. Choose a model that supports Chat Completions tool calls and matches the shared settings in Commander Admin → Secrets."
+		}
 		question, err := action.Question(ctx, fmt.Sprintf("browser_model_provider_%d", attempt),
-			"Which model provider should this browser session use? Select a provider, not an API key.", "OpenAI", "Other (OpenAI-compatible)")
+			prompt, "OpenAI", "Other (OpenAI-compatible)")
 		if err != nil {
 			return modelConfig{}, err
 		}
@@ -114,7 +124,7 @@ func seedModelSetting(ctx context.Context, name, value string) error {
 		return err
 	}
 	if !bytes.Equal(saved, seed) {
-		return errors.New("browser model settings conflict with existing managed values; update the shared settings before retrying")
+		return modelSettingConflict(name)
 	}
 	return nil
 }

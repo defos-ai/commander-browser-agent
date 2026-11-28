@@ -14,8 +14,10 @@ import (
 	"github.com/defos-ai/commander-browser-agent/internal/sensitive"
 )
 
-// CheckModel is a deterministic connection/access check, not a reasoning loop
-// or a guarantee of browser-tool quality. Provider text is always discarded.
+const modelCheckTool = "check_browser_connection"
+
+// CheckModel verifies access and a single Chat Completions tool call. It
+// discards the completion without dispatching the call or starting a browser.
 func CheckModel(ctx context.Context, model contracts.ModelConfig) (checkErr error) {
 	if ctx.Err() != nil {
 		return ctx.Err()
@@ -55,8 +57,14 @@ func CheckModel(ctx context.Context, model contracts.ModelConfig) (checkErr erro
 	if model.Provider == "openai" || modelUsesCompletionTokens(model.Model) {
 		allowance = "max_completion_tokens"
 	}
-	body, err := json.Marshal(map[string]any{"model": model.Model, "stream": false, allowance: 128,
-		"messages": []any{map[string]string{"role": "user", "content": "Reply OK to confirm the browser model connection."}}})
+	body, err := json.Marshal(map[string]any{
+		"model": model.Model, "stream": false, allowance: 128,
+		"messages": []any{map[string]string{"role": "user", "content": "Call " + modelCheckTool + " once with no arguments to confirm the connection."}},
+		"tools": []any{map[string]any{"type": "function", "function": map[string]any{
+			"name": modelCheckTool, "description": "Confirm the browser model connection.",
+			"parameters": map[string]any{"type": "object", "properties": map[string]any{}, "additionalProperties": false},
+		}}},
+	})
 	if err != nil {
 		return contracts.ErrModelRequestPolicy
 	}
@@ -86,21 +94,57 @@ func CheckModel(ctx context.Context, model contracts.ModelConfig) (checkErr erro
 	if err != nil || len(output) > modelResponseLimit || response.StatusCode != http.StatusOK {
 		return contracts.ErrModelResponse
 	}
+	return checkToolCompletion(output)
+}
+
+func checkToolCompletion(output []byte) error {
 	var completion struct {
 		Choices []struct {
-			Message json.RawMessage `json:"message"`
+			FinishReason string `json:"finish_reason"`
+			Message      struct {
+				Role      string `json:"role"`
+				ToolCalls []struct {
+					ID       string `json:"id"`
+					Type     string `json:"type"`
+					Function struct {
+						Name      string `json:"name"`
+						Arguments string `json:"arguments"`
+					} `json:"function"`
+				} `json:"tool_calls"`
+			} `json:"message"`
 		} `json:"choices"`
 	}
 	if json.Unmarshal(output, &completion) != nil || len(completion.Choices) != 1 {
 		return contracts.ErrModelResponse
 	}
-	var message map[string]json.RawMessage
-	if json.Unmarshal(completion.Choices[0].Message, &message) != nil || message == nil {
+	choice := completion.Choices[0]
+	if choice.Message.Role != "assistant" {
 		return contracts.ErrModelResponse
 	}
-	var role string
-	if json.Unmarshal(message["role"], &role) != nil || role != "assistant" {
+	switch choice.FinishReason {
+	case "stop", "length", "content_filter", "function_call":
+		// The endpoint returned a completion but did not demonstrate the
+		// modern tool-call protocol used by the native browser.
+		return contracts.ErrModelRequestRejected
+	case "tool_calls":
+	default:
 		return contracts.ErrModelResponse
+	}
+	calls := choice.Message.ToolCalls
+	if len(calls) == 0 {
+		return contracts.ErrModelResponse
+	}
+	if len(calls) != 1 {
+		return contracts.ErrModelRequestRejected
+	}
+	call := calls[0]
+	var args map[string]json.RawMessage
+	if strings.TrimSpace(call.ID) == "" || call.Type != "function" || call.Function.Name == "" ||
+		json.Unmarshal([]byte(call.Function.Arguments), &args) != nil || args == nil {
+		return contracts.ErrModelResponse
+	}
+	if call.Function.Name != modelCheckTool || len(args) != 0 {
+		return contracts.ErrModelRequestRejected
 	}
 	return nil
 }

@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"sync"
 
 	"github.com/defos-ai/commander-browser-agent/browser/contracts"
@@ -90,9 +91,15 @@ func (s *Setup) prepare(ctx context.Context) (modelConfig, []byte, error) {
 		}
 		return selection, key, nil
 	}
+	var retryReason error // Only fixed setup diagnostics and known setting names.
 	for attempt := 1; attempt <= 3; attempt++ {
 		if err := ctx.Err(); err != nil {
 			return empty, nil, err
+		}
+		if retryReason != nil {
+			if err := action.Log(ctx, retryReason.Error()); err != nil && !errors.Is(err, action.ErrLogsUnavailable) {
+				return empty, nil, err
+			}
 		}
 		selection, err := requestModelConfig(ctx, attempt)
 		if err != nil {
@@ -100,6 +107,7 @@ func (s *Setup) prepare(ctx context.Context) (modelConfig, []byte, error) {
 				return empty, nil, ctx.Err()
 			}
 			if errors.Is(err, errModelSelectionInvalid) {
+				retryReason = errModelSelectionInvalid
 				continue
 			}
 			return empty, nil, err
@@ -122,12 +130,18 @@ func (s *Setup) prepare(ctx context.Context) (modelConfig, []byte, error) {
 		if err != nil {
 			clear(key)
 			if modelFailureOnly(err) == contracts.ErrModelRequestRejected {
+				retryReason = errors.New("the selected model did not pass the Chat Completions tool check")
 				continue
 			}
 			return empty, nil, safeModelValidationError(err)
 		}
 		if err := seedModelSettings(ctx, selection); err != nil {
 			clear(key)
+			var conflict modelSettingConflict
+			if errors.As(err, &conflict) {
+				retryReason = conflict
+				continue
+			}
 			return empty, nil, err
 		}
 		if err := ctx.Err(); err != nil {
@@ -139,7 +153,7 @@ func (s *Setup) prepare(ctx context.Context) (modelConfig, []byte, error) {
 		setup.selection = &selection
 		return selection, key, nil
 	}
-	return empty, nil, errors.New("browser model setup failed after three selection attempts")
+	return empty, nil, fmt.Errorf("browser model setup failed after three selection attempts: %w", retryReason)
 }
 
 func selectedModelKey(ctx context.Context, selection modelConfig) ([]byte, error) {
