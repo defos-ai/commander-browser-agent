@@ -21,7 +21,7 @@ x-api-login: &api-login
 services:
   volume-init:
     <<: *runtime
-    image: ghcr.io/defos-ai/commander-controller:v0.9.0
+    image: ghcr.io/defos-ai/commander-controller:v0.9.2
     platform: linux/amd64
     network_mode: none
     user: "0:0"
@@ -38,7 +38,7 @@ services:
 
   controller:
     <<: *runtime
-    image: ghcr.io/defos-ai/commander-controller:v0.9.0
+    image: ghcr.io/defos-ai/commander-controller:v0.9.2
     platform: linux/amd64
     network_mode: none
     cpus: 0.5
@@ -52,7 +52,7 @@ services:
 
   api:
     <<: *runtime
-    image: ghcr.io/defos-ai/commander-api:v0.9.0
+    image: ghcr.io/defos-ai/commander-api:v0.9.2
     platform: linux/amd64
     cpus: 0.5
     mem_limit: 256000000

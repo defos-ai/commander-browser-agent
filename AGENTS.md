@@ -703,7 +703,7 @@
 
 - [compose.yaml](compose.yaml) follows the example agent's isolated FS demo:
   UID1000-owned state, one controller, loopback MCP/API/Admin ports 4283/4284/4285,
-  and optional Playground using the same `COMMANDER_VERSION` (default `v0.9.0`).
+  and optional Playground using the same `COMMANDER_VERSION` (default `v0.9.2`).
   Commander host images explicitly use linux/amd64; the agent image supports
   linux/amd64 and linux/arm64. Never run demo Playground with `--all-in-one`.
 - Start the local demo with its packaged runtimes:
@@ -750,7 +750,7 @@
   `browser.Version` into the executable. `NewAgent` uses it as the default for
   `AgentConfig.Version`, which Commander publishes in the agent snapshot.
   Unstamped development builds leave the version empty.
-  Published Commander framework/providers are pinned to `v0.9.0`, with no local
+  Published Commander framework/providers are pinned to `v0.9.2`, with no local
   `replace`. Agent release versions are independent of Commander versions. An
   ignored development workspace may map dependencies to local checkouts.
 - Manifest generation uses `framework/agent/manifest.Render` and its embedded
@@ -790,7 +790,7 @@
 ## Validation
 
 Run the browser missions with `./scripts/test.sh`. The runner owns an isolated
-Compose project and its cleanup. Use the published Commander v0.9.0 API and
+Compose project and its cleanup. Use the published Commander v0.9.2 API and
 controller, the production agent image, and the packaged Hermes and Lightpanda
 processes. Keep host credentials, Docker sockets and production state outside
 the stack. Local builds and runs share the resource limits under Browser runtime.
