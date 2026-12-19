@@ -749,8 +749,8 @@
   Version tags are the only version source:
   [bump-version.yml](.github/workflows/bump-version.yml) tags every push to `main`
   with the next patch version through the [version-tags](.github/actions/version-tags) action;
-  never create, move or delete version tags by hand. Make release has one input,
-  `version`, defaulting to `next` (the newest tag plus one patch); run from
+  never create, move or delete version tags by hand. Make release has one optional
+  input, `version`, left empty for the newest tag plus one patch; run from
   `main` with a new version, it turns `docs/releases/next.md` into the version's
   note, has GitHub commit that on top of `main`, tags the commit and dispatches
   the release on the tag, and the release runs only there.

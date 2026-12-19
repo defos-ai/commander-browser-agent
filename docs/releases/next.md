@@ -24,9 +24,9 @@ Changes since browser-agent v0.6.2.
 
 - Version tags are the only version source. Every push to `main` is tagged
   with the next patch version.
-- **Make release** has one input, `version`, defaulting to `next`: the newest
-  tag plus one patch. Enter a new `vMAJOR.MINOR.PATCH` for a minor or major
-  release, or `latest` to rerun the newest tag. A new version is prepared from
+- **Make release** has one optional input, `version`; left empty, it releases
+  the newest tag plus one patch. Enter a new `vMAJOR.MINOR.PATCH` for a minor or
+  major release, or an existing tag to rerun it. A new version is prepared from
   `docs/releases/next.md`, which becomes its versioned note, committed and tagged on `main`, and the
   release runs on that tag.
 - A release is blocked when its note is missing, the version is written

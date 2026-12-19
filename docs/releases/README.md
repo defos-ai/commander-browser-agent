@@ -15,9 +15,9 @@ the literal `vNEXT` wherever the version goes. The workflow uses that section as
 the GitHub release description.
 
 Every push to `main` is tagged with the next patch version. To publish, run
-**Make release** from `main`; its only input, `version`, defaults to `next`,
-the newest tag plus one patch. Enter a new `vMAJOR.MINOR.PATCH` for a minor or
-major release; `latest` or an existing tag reruns a tagged release. For a new
+**Make release** from `main`; leave its only input, `version`, empty for the
+newest tag plus one patch. Enter a new `vMAJOR.MINOR.PATCH` for a minor or
+major release; an existing tag reruns a tagged release. For a new
 version the workflow turns `next.md` into `note-<version>.md` with `vNEXT`
 replaced, links it above, sets requirements on the repository's own Go modules
 to the version and has GitHub commit that as a verified commit on top of the
