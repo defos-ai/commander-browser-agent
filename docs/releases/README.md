@@ -1,26 +1,30 @@
 # Releases
 
-| Version | Notes |
-| --- | --- |
-| [v0.6.2](note-v0.6.2.md) | Pending release. Docker and native agents report their release version. |
-| [v0.6.1](note-v0.6.1.md) | Published 2026-11-28. Tool-call validation and model setup retries. |
-| [v0.6.0](note-v0.6.0.md) | Published 2026-11-26. Changes since v0.5.1. |
-| [v0.5.1](note-v0.5.1.md) | Source baseline from the v0.5.1 tag. |
+<!-- release notes -->
+- [v0.6.2](note-v0.6.2.md)
+- [v0.6.1](note-v0.6.1.md)
+- [v0.6.0](note-v0.6.0.md)
+- [v0.5.1](note-v0.5.1.md) (source baseline from the v0.5.1 tag)
 
 [GitHub release history](https://github.com/defos-ai/commander-browser-agent/releases)
 
 ## Publish
 
-Commit `note-<version>.md` with a `## browser-agent <version>` section and
-link it in the table above. The workflow uses that section as the GitHub
-release description.
+Write the notes in `next.md` with a `## browser-agent vNEXT` section, using
+the literal `vNEXT` wherever the version goes. The workflow uses that section as
+the GitHub release description.
 
-Every push to `main` is tagged with the next patch version. To publish one,
-commit its `note-<version>.md` first: write the note for the next patch so the
-push that adds it receives that tag. Then run **Make release** from `main`; its
-only input, `version`, defaults to `latest`, the newest tag. Enter a new
-`vMAJOR.MINOR.PATCH` instead for a minor or major release; the workflow tags
-`main` with it first. The release runs on the version tag, stamps the
+Every push to `main` is tagged with the next patch version. To publish, run
+**Make release** from `main`; its only input, `version`, defaults to `next`,
+the newest tag plus one patch. Enter a new `vMAJOR.MINOR.PATCH` for a minor or
+major release; `latest` or an existing tag reruns a tagged release. For a new
+version the workflow turns `next.md` into `note-<version>.md` with `vNEXT`
+replaced, links it above, sets requirements on the repository's own Go modules
+to the version and has GitHub commit that as a verified commit on top of the
+`main` commit it started from (refused if `main` moved meanwhile), then tags
+it. Preview that locally with
+`bash .github/actions/version-tags/version-tags.sh prepare vX.Y.Z` and discard
+the changes. The release runs on the version tag, stamps the
 executables, the image and `agent.yaml`, and
 the [release-version](../../.github/actions/release-version) action blocks it if the
 note is missing, the version is written outside `docs/releases/`, or an asset

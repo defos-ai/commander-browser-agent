@@ -750,8 +750,10 @@
   [bump-version.yml](.github/workflows/bump-version.yml) tags every push to `main`
   with the next patch version through the [version-tags](.github/actions/version-tags) action;
   never create, move or delete version tags by hand. Make release has one input,
-  `version`, defaulting to `latest`; run from `main`, it tags a new version if
-  needed and dispatches the release on the tag, and the release runs only there.
+  `version`, defaulting to `next` (the newest tag plus one patch); run from
+  `main` with a new version, it turns `docs/releases/next.md` into the version's
+  note, has GitHub commit that on top of `main`, tags the commit and dispatches
+  the release on the tag, and the release runs only there.
   `build-binaries.yml` stamps the tag with `go build -ldflags "-X
   github.com/defos-ai/commander-browser-agent.Version=$VERSION"`, and `push.yml` passes it as the Dockerfile's
   `VERSION` build argument and sets the image source, revision and version
