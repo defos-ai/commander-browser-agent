@@ -22,7 +22,6 @@ jobs:
       digest: ${{ steps.image.outputs.digest }}
     env:
       VERSION: ${{ inputs.version }}
-      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       GH_REPO: ${{ github.repository }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GOWORK: 'off'
@@ -40,7 +39,7 @@ jobs:
         id: package
         shell: bash
         run: |
-          test "$GITHUB_REF" = "refs/heads/$DEFAULT_BRANCH"
+          test "$GITHUB_REF" = "refs/tags/$VERSION"
           metadata=$(go run ./.github/scripts/release.go metadata --version "$VERSION" --repository "$GH_REPO")
           agent_type=$(jq -er '.type' <<< "$metadata")
           bash .github/scripts/release-notes.sh "docs/releases/note-$VERSION.md" "$agent_type $VERSION" > "$RUNNER_TEMP/browser-release-notes.md"

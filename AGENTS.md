@@ -746,18 +746,22 @@
   monorepo workflow keep publishing the same version/stable tags.
 - Follow the [release guide](docs/releases/README.md) and
   [note format](docs/releases/AGENTS.md) when preparing a version.
-  The release workflow's `version` input is the only version source:
-  `build-binaries.yml` stamps it with `go build -ldflags "-X
-  github.com/defos-ai/commander-browser-agent.Version=$VERSION"`, and `push.yml`
-  passes it as the Dockerfile's `VERSION` build argument and sets the image
-  source, revision and version labels. Build scripts carry no version handling,
-  and local builds are never stamped. `NewAgent` uses it as the default for
-  `AgentConfig.Version`, which Commander publishes in the agent snapshot.
-  Unstamped development builds leave the version empty; `--version` prints it.
-  [release-version.sh](.github/scripts/release-version.sh), identical in every
-  agent repository, fails a release whose version is written outside
-  `docs/releases/` or disagrees with an executable's `--version`, `agent.yaml`
-  or the image's version label.
+  Version tags are the only version source:
+  [bump-version.yml](.github/workflows/bump-version.yml) tags every push to `main`
+  with the next patch version through the [version-tags](https://github.com/defos-ai/gh-actions) action;
+  never create, move or delete version tags by hand. Make release has one input,
+  `version`, defaulting to `latest`; run from `main`, it tags a new version if
+  needed and dispatches the release on the tag, and the release runs only there.
+  `build-binaries.yml` stamps the tag with `go build -ldflags "-X
+  github.com/defos-ai/commander-browser-agent.Version=$VERSION"`, and `push.yml` passes it as the Dockerfile's
+  `VERSION` build argument and sets the image source, revision and version
+  labels. Build scripts carry no version handling, and local builds are never
+  stamped. `NewAgent` uses it as the default for `AgentConfig.Version`, which
+  Commander publishes in the agent snapshot; `--version` prints it.
+  The [release-version](https://github.com/defos-ai/gh-actions) action blocks a release without its release note, with a version default
+  in a workflow, with the version written outside `docs/releases/`, with an
+  unbumped requirement on the repository's own Go modules or a missing module
+  tag, or whose executable `--version`, `agent.yaml` or image label disagrees.
   Published Commander framework/providers are pinned to `v0.9.2`, with no local
   `replace`. Agent release versions are independent of Commander versions. An
   ignored development workspace may map dependencies to local checkouts.

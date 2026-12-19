@@ -15,15 +15,19 @@ Commit `note-<version>.md` with a `## browser-agent <version>` section and
 link it in the table above. The workflow uses that section as the GitHub
 release description.
 
-Run **Make release** on the default branch and enter an unused agent version
-in `vMAJOR.MINOR.PATCH` form. That input is the only source of the version:
-the workflow stamps it into the executables, the image and `agent.yaml`, and
-[release-version.sh](../../.github/scripts/release-version.sh) fails the
-release if the version is written anywhere outside `docs/releases/` or if an
-asset disagrees with it. Agent and Commander versions are independent.
+Every push to `main` is tagged with the next patch version. To publish one,
+commit its `note-<version>.md` first: write the note for the next patch so the
+push that adds it receives that tag. Then run **Make release** from `main`; its
+only input, `version`, defaults to `latest`, the newest tag. Enter a new
+`vMAJOR.MINOR.PATCH` instead for a minor or major release; the workflow tags
+`main` with it first. The release runs on the version tag, stamps the
+executables, the image and `agent.yaml`, and
+the [release-version](https://github.com/defos-ai/gh-actions) action blocks it if the
+note is missing, the version is written outside `docs/releases/`, or an asset
+disagrees. Agent and Commander versions are independent.
 
 ```sh
-gh workflow run make-release.yml --ref main -f version=vX.Y.Z
+gh workflow run make-release.yml --ref main
 ```
 
 The workflow runs the tests and packages `agent.yaml`, `LICENSE`, and Linux
