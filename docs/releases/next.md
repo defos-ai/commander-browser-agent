@@ -8,7 +8,7 @@ Changes since browser-agent v0.6.2.
 
 ### Commander
 
-- The agent is built and tested against the published Commander v0.9.2
+- The agent is built and tested against the published Commander v0.11.6
   framework and providers. The local demo and the isolated mission test stack
   use the same release.
 
@@ -39,4 +39,4 @@ Changes since browser-agent v0.6.2.
 ### Upgrade
 
 Redeploy the `vNEXT` image or restart the agent with the `vNEXT` executable.
-Use Commander v0.9.2.
+Use Commander v0.11.6.
