@@ -12,10 +12,11 @@ RUN sh /tmp/fetch-hermes.sh "$TARGETARCH" /out/hermes /out/uv
 
 # 2. Build the Go host.
 COPY . .
+ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOWORK=off
 ARG VERSION
 RUN --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=cache,target=/go/pkg/mod \
-    sh docker/scripts/build-agent.sh
+    go build -trimpath -buildvcs=false -ldflags="-X github.com/defos-ai/commander-browser-agent.Version=${VERSION}" -o /out/commander-browser-agent ./cmd
 
 # 3. Install Hermes and prepare the runtime user.
 FROM python:3.14.10-slim-trixie

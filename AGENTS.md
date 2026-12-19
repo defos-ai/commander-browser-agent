@@ -87,9 +87,10 @@
   cannot run it. Keep the runtime on a compatible base. The build-time readiness
   script checks Lightpanda's exact version with a ten-second bound before Hermes
   imports, as UID1000, without starting a browser server.
-  Keep shell commands for building, installation, user setup and readiness in
-  [docker/scripts/](docker/scripts/); the Dockerfile declares the high-level
-  steps, files, mounts and runtime settings. Mount runtime setup/check scripts
+  Keep shell commands for runtime downloads, installation, user setup and
+  readiness in [docker/scripts/](docker/scripts/); the Dockerfile declares the
+  high-level steps, files, mounts, runtime settings and the Go build, which
+  stamps `Version` from its `VERSION` build argument. Mount runtime setup/check scripts
   only for their build steps; do not retain them in the final image.
   [docker/scripts/fetch-lightpanda.sh](docker/scripts/fetch-lightpanda.sh) verifies
   Lightpanda using the build image's existing tools. Inherit CPython, CA
@@ -745,9 +746,12 @@
   monorepo workflow keep publishing the same version/stable tags.
 - Follow the [release guide](docs/releases/README.md) and
   [note format](docs/releases/AGENTS.md) when preparing a version.
-  The release workflow passes its agent tag as `VERSION` to the native and
-  Docker builds. Both use `docker/scripts/build-agent.sh` to stamp
-  `browser.Version` into the executable. `NewAgent` uses it as the default for
+  The release workflow's `version` input is the only version source:
+  `build-binaries.yml` stamps it with `go build -ldflags "-X
+  github.com/defos-ai/commander-browser-agent.Version=$VERSION"`, and `push.yml`
+  passes it as the Dockerfile's `VERSION` build argument and sets the image
+  source, revision and version labels. Build scripts carry no version handling,
+  and local builds are never stamped. `NewAgent` uses it as the default for
   `AgentConfig.Version`, which Commander publishes in the agent snapshot.
   Unstamped development builds leave the version empty.
   Published Commander framework/providers are pinned to `v0.9.2`, with no local
