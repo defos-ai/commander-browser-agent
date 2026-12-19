@@ -37,7 +37,7 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: test "$GITHUB_REF" = "refs/heads/$DEFAULT_BRANCH"
       - id: version
-        uses: defos-ai/gh-actions/version-tags@v0.1.0
+        uses: ./.github/actions/version-tags
         with:
           command: resolve
           version: ${{ inputs.version }}
@@ -69,7 +69,7 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Check the release source
-        uses: defos-ai/gh-actions/release-version@v0.1.0
+        uses: ./.github/actions/release-version
         with:
           command: source
           version: ${{ inputs.version }}
@@ -141,7 +141,7 @@ jobs:
           go run ./.github/scripts/release.go manifest --version "$VERSION" --repository "$GH_REPO" --digest "$DIGEST" --assets dist
           cp LICENSE dist/LICENSE
       - name: Check the release assets
-        uses: defos-ai/gh-actions/release-version@v0.1.0
+        uses: ./.github/actions/release-version
         with:
           command: assets
           version: ${{ inputs.version }}
@@ -173,7 +173,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Check the release image
-        uses: defos-ai/gh-actions/release-version@v0.1.0
+        uses: ./.github/actions/release-version
         with:
           command: image
           version: ${{ inputs.version }}

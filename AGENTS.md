@@ -748,7 +748,7 @@
   [note format](docs/releases/AGENTS.md) when preparing a version.
   Version tags are the only version source:
   [bump-version.yml](.github/workflows/bump-version.yml) tags every push to `main`
-  with the next patch version through the [version-tags](https://github.com/defos-ai/gh-actions) action;
+  with the next patch version through the [version-tags](.github/actions/version-tags) action;
   never create, move or delete version tags by hand. Make release has one input,
   `version`, defaulting to `latest`; run from `main`, it tags a new version if
   needed and dispatches the release on the tag, and the release runs only there.
@@ -758,7 +758,7 @@
   labels. Build scripts carry no version handling, and local builds are never
   stamped. `NewAgent` uses it as the default for `AgentConfig.Version`, which
   Commander publishes in the agent snapshot; `--version` prints it.
-  The [release-version](https://github.com/defos-ai/gh-actions) action blocks a release without its release note, with a version default
+  The [release-version](.github/actions/release-version) action blocks a release without its release note, with a version default
   in a workflow, with the version written outside `docs/releases/`, with an
   unbumped requirement on the repository's own Go modules or a missing module
   tag, or whose executable `--version`, `agent.yaml` or image label disagrees.

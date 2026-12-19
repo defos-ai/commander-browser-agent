@@ -22,7 +22,7 @@ only input, `version`, defaults to `latest`, the newest tag. Enter a new
 `vMAJOR.MINOR.PATCH` instead for a minor or major release; the workflow tags
 `main` with it first. The release runs on the version tag, stamps the
 executables, the image and `agent.yaml`, and
-the [release-version](https://github.com/defos-ai/gh-actions) action blocks it if the
+the [release-version](../../.github/actions/release-version) action blocks it if the
 note is missing, the version is written outside `docs/releases/`, or an asset
 disagrees. Agent and Commander versions are independent.
 

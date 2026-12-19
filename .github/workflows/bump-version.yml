@@ -2,7 +2,7 @@ name: Bump version
 run-name: Bump version for ${{ github.sha }}
 
 # Every push to the default branch gets the next patch version tag; Make release
-# publishes a tagged version. See https://github.com/defos-ai/gh-actions.
+# publishes a tagged version. See .github/actions/version-tags.
 on:
   push:
     branches: [main]
@@ -23,6 +23,6 @@ jobs:
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
-      - uses: defos-ai/gh-actions/version-tags@v0.1.0
+      - uses: ./.github/actions/version-tags
         with:
           command: push
