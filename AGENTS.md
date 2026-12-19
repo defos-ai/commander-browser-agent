@@ -753,7 +753,11 @@
   source, revision and version labels. Build scripts carry no version handling,
   and local builds are never stamped. `NewAgent` uses it as the default for
   `AgentConfig.Version`, which Commander publishes in the agent snapshot.
-  Unstamped development builds leave the version empty.
+  Unstamped development builds leave the version empty; `--version` prints it.
+  [release-version.sh](.github/scripts/release-version.sh), identical in every
+  agent repository, fails a release whose version is written outside
+  `docs/releases/` or disagrees with an executable's `--version`, `agent.yaml`
+  or the image's version label.
   Published Commander framework/providers are pinned to `v0.9.2`, with no local
   `replace`. Agent release versions are independent of Commander versions. An
   ignored development workspace may map dependencies to local checkouts.

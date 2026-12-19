@@ -16,5 +16,5 @@ since its body also appears on GitHub.
 Validate the extracted body before dispatching a release.
 
 ```sh
-.github/scripts/release-notes.sh docs/releases/note-v0.6.2.md 'browser-agent v0.6.2'
+.github/scripts/release-notes.sh docs/releases/note-vX.Y.Z.md 'browser-agent vX.Y.Z'
 ```

@@ -16,11 +16,14 @@ link it in the table above. The workflow uses that section as the GitHub
 release description.
 
 Run **Make release** on the default branch and enter an unused agent version
-in `vMAJOR.MINOR.PATCH` form. Agent and Commander versions are independent.
-For example, to dispatch v0.6.2 from the CLI, run
+in `vMAJOR.MINOR.PATCH` form. That input is the only source of the version:
+the workflow stamps it into the executables, the image and `agent.yaml`, and
+[release-version.sh](../../.github/scripts/release-version.sh) fails the
+release if the version is written anywhere outside `docs/releases/` or if an
+asset disagrees with it. Agent and Commander versions are independent.
 
 ```sh
-gh workflow run make-release.yml --ref main -f version=v0.6.2
+gh workflow run make-release.yml --ref main -f version=vX.Y.Z
 ```
 
 The workflow runs the tests and packages `agent.yaml`, `LICENSE`, and Linux
