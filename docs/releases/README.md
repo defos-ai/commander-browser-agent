@@ -1,6 +1,7 @@
 # Releases
 
 <!-- release notes -->
+- [v0.6.10](note-v0.6.10.md)
 - [v0.6.2](note-v0.6.2.md)
 - [v0.6.1](note-v0.6.1.md)
 - [v0.6.0](note-v0.6.0.md)
