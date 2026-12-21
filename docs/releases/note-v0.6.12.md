@@ -1,8 +1,8 @@
-# Release vNEXT
+# Release v0.6.12
 
 Status: Pending release.
 
-## browser-agent vNEXT
+## browser-agent v0.6.12
 
 Changes since browser-agent v0.6.2.
 
@@ -33,10 +33,10 @@ Changes since browser-agent v0.6.2.
   outside `docs/releases/`, or an executable, `agent.yaml` or image label
   disagrees with the tag.
 - The `version-tags` and `release-version` actions live in
-  [.github/actions](https://github.com/defos-ai/commander-browser-agent/tree/vNEXT/.github/actions),
+  [.github/actions](https://github.com/defos-ai/commander-browser-agent/tree/v0.6.12/.github/actions),
   so releases no longer depend on another repository.
 
 ### Upgrade
 
-Redeploy the `vNEXT` image or restart the agent with the `vNEXT` executable.
+Redeploy the `v0.6.12` image or restart the agent with the `v0.6.12` executable.
 Use Commander v0.11.6.
